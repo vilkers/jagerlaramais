@@ -4,7 +4,7 @@
 > Este arquivo é o retrato do presente. O histórico está em `docs/patch-notes.md`.
 > Mantenha curto: quando um item vira passado, ele sai daqui e vira patch note.
 
-**Versão:** v57 (A Estrada dos 100) · **Atualizado em:** 2026-12-20
+**Versão:** v57.1 (dá para mandar um link) · **Atualizado em:** 2026-12-20
 
 > **As regras completas estão em `docs/REGRAS.md`** — extraídas do motor, não da
 > memória. `docs/02-regras.md` é da v0.2 e está arquivado.
@@ -94,6 +94,7 @@ e o **valor** de cada dado escolhe **qual** das três habilidades daquele herói
 | Duração de uma partida | **~23 rodadas** (mediana medida: 23, n=6000) |
 | **Paleta** (v51) | **Creme, e só creme** — não há tema alternativo e nada segue o aparelho. Os valores de chrome são **idênticos** em `jogo/estilo.css`, `guia/`, `cartas/` e na home, e há teste que quebra se um dígito divergir. **O tabuleiro não faz parte disso**: `--rota`, `--selva`, `--rio`, `--terra`, `--bloq`, `--traco`, `--ceu` e `--limao` são de dia desde a v39 e nunca dependeram de tema — mexer neles para "acompanhar o creme" apaga a direção de arte, e existe teste contra isso. Tokens que nasceram da virada: `--ink-brass` (tinta em cima do latão), `--tela-fundo` (telas de fluxo) e `--flut-fundo` (o que flutua sobre o tabuleiro). **Em aberto para playtest:** o chrome escuro comprava contraste para o tabuleiro; sobre creme quem separa é o traço do hexágono. Se parecer derretido na mesa, a alavanca é o `--traco` |
 | **PvP em rede** (v56) | **Joga.** **Criar sala → Copiar convite → mandar.** Quem toca no link (`.../jogo/?sala=ABC123`) cai dentro; quem prefere digita o código de 6, que aparece grande na tela. **Sem campo de endereço e sem senha**: o jogo acha o servidor em `?srv=` → própria origem → `SALA_PADRAO` → o que ficou salvo, e no lugar da senha o servidor tem freio de tentativa (30 erros por IP em 10 min). ⚠️ **`SALA_PADRAO` nasce vazia** — alguém precisa publicar o servidor uma vez (`render.yaml` na raiz descreve o serviço) e colar a URL lá; até isso acontecer o online só funciona na mesma rede, e a tela explica. Servidor **autoritativo** — o estado mora nele e cada lado recebe só `estadoPara(lado)`. **14 ações roteadas**; o cliente manda intenção e nunca roda a regra. O modo é `modoRede`, ao lado de `aiMode`/`simMode`, e as duas portas de sempre resolvem: `ladoDaTela()` = meu lado, `mesaTravada()` += fora do meu turno. **Peça sem posição é regra agora**: o herói escondido chega com `pos:null`, e `em`/`visivelPara`/`naBase`/`rotaDaPos`/`seloVisao` guardam contra isso. **O cliente não calcula o próprio "ESCONDIDO"** — depende de onde o inimigo está, então vem carimbado em `despercebido`. Conferido com dois navegadores: névoa dinâmica, 0→1 inimigo ao entrar no campo de visão. **Falta:** reconexão, draft em rede, e **apertar o botão da hospedagem**. Ver `servidor/LEIA.md` |
+| **O site num link** (v57.1) | O servidor de salas **serve o site inteiro**: `/` é a capa, e `/jogo/`, `/guia/` e `/jornada/` abrem com script, arte e catálogo. Publicar uma vez (`render.yaml` → *New → Blueprint*) entrega as quatro coisas no mesmo endereço, e esse endereço é também o que vai em `SALA_PADRAO`. **`cartas/` não é servida** — o arquivo que mora lá é uma cópia velha da capa (v50) com links relativos que davam 404; a galeria de verdade é `guia/#herois`, e a capa manda para lá desde a v57.1. `visual-lab/` entra por **lista fechada** (dois arquivos e duas subpastas do build pré-renderizado), nunca pela pasta — ali moram `.npmrc`, `.openai/`, `db/` e `worker/`. 6 testes em `sim/rede.js`, dois deles só para garantir que servir o site **não abriu o disco** |
 | **A Estrada dos 100** (v57) | **Modo solo, em `jornada/`.** Três heróis de uma oferta de seis atravessam **100 passos**; o Dado Mestre diz quanto se anda e a casa onde param decide o que acontece (briga · achado · feira · encrenca · laje · esquina · chefe). **Os marcos freiam** — 25 Arauto · 50 Dragão · 75 Esquadrão Rival · 100 Barão —, então dado bom não pula chefe. **O combate resolve sozinho** e quem explica o round é a faixa de dado da v49: 1–2 básica, 3–5 segunda, 6 Ultimate, com as faixas próprias respeitadas. **Os inimigos são os 17 heróis que o jogador não recrutou** — zero arte nova, zero lore nova. Item, preço e condição vêm de `data/catalogo.js`; o que fala de posição (`puxar`, `zona`, alcance, Ágil) **não existe sem tabuleiro, e a tela diz isso** em vez de prometer. Bênção por chefe (3 de 10) e feira logo depois. **Taxa medida: 18,0%** em 400 corridas de um agente de propósito burro (era 0,5% antes da medição — ver o patch note da v57 para os três números que estavam errados e por quê). 23 testes em `sim/jornada.js`, quatro deles verificados por mutação |
 | **Onde o jogo se explica** | o **manual** (`?` no topo do jogo, 22 seções), **`docs/REGRAS.md`** (regras completas) e o **guia web**. O **mapa do guia é gerado do motor** (`node sim/gera-mapa.js` → `data/mapa.js`), com dois testes travando a divergência, e o tabuleiro é **de dia nos dois temas**, com os tokens de `jogo/estilo.css`. Os três foram atualizados de novo na v49 (a faixa de dado) e conferidos no navegador — mudança de regra que não chega ao texto vira defeito de mesa |
 | Patamar do Atirador | **20 de ouro na mão** por degrau (era 10), até 3 · consequência do preço novo, não ajuste de atirador |
@@ -115,13 +116,13 @@ e converte ação em movimento**.
 ## Como verificar que nada quebrou
 
 ```
-npm test                  # as quatro suítes de uma vez — 372 testes
+npm test                  # as quatro suítes de uma vez — 378 testes
 node sim/testes.js        # 312 testes de regressão — um por bug já relatado
 node sim/movimento.js 200 # quantas casas um herói atravessa mesmo, e o teto estrutural
 node sim/torres.js 120    # a torre é objetivo ou esponja? mergulho sem creep acontece?
 node sim/draft.js 200     # a IA repete o mesmo draft?
 node sim/faixas.js 400    # a faixa exata do dado, A/B contra a v48 na MESMA execução
-node sim/rede.js          # 24 testes do servidor de salas, contra o servidor de verdade
+node sim/rede.js          # 30 testes do servidor: salas E o site que ele serve
 node sim/cenario.js       # 13 testes do cenário (hexágono, clique, névoa, ruído, densidade)
 node sim/jornada.js       # 23 testes da Estrada dos 100 (catálogo, dado, corrida que acaba)
 node sim/bateria.js 2000  # medição estrutural (mapa, torre, onda, ordem)

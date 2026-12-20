@@ -358,6 +358,83 @@ function ouve(sala, lado, seg) {
   /* POR ÚLTIMO, e de propósito: o freio conta erro por IP, e todo este arquivo
      fala do mesmo IP. Estourar a janela no meio derrubaria os testes seguintes
      — inclusive os que entram em sala com o código certo. */
+  /* ═══════════ O SERVIDOR SERVE O SITE INTEIRO (v57) ═══════════
+     Até a v56 ele servia `jogo`, `data` e `arte`, e `/` redirecionava para
+     `/jogo/`. Quem recebia o link via o jogo e nunca descobria que existiam
+     manual, cartas e a Estrada. Publicar uma vez tem de entregar o site. */
+
+  await teste("a raiz serve a capa, e não joga o visitante direto no jogo", async () => {
+    const r = await fetch(BASE + "/", { redirect: "manual" });
+    eq(r.status, 200, "a raiz não serviu a capa");
+    const html = await r.text();
+    ok(/A Estrada dos 100/.test(html), "a capa servida não é a capa do projeto");
+    ok(/href="jornada\//.test(html), "a capa não leva à Estrada");
+  });
+
+  await teste("as três páginas abrem, e cada uma leva o próprio script junto", async () => {
+    for (const [pasta, pista] of [["jogo", "jogo.js"], ["guia", "catalogo.js"],
+                                  ["jornada", "jornada.js"]]) {
+      const r = await fetch(`${BASE}/${pasta}/`);
+      eq(r.status, 200, `/${pasta}/ não abriu`);
+      ok((await r.text()).includes(pista), `/${pasta}/ abriu sem ${pista}`);
+    }
+  });
+
+  await teste("pasta sem barra final redireciona — senão a página sobe sem motor", async () => {
+    for (const pasta of ["jogo", "guia", "jornada"]) {
+      const r = await fetch(`${BASE}/${pasta}`, { redirect: "manual" });
+      eq(r.status, 302, `/${pasta} não redirecionou`);
+      eq(r.headers.get("location"), `/${pasta}/`, `/${pasta} redirecionou para outro lugar`);
+    }
+  });
+
+  await teste("a Estrada vem servida com arte e catálogo, não só com o HTML", async () => {
+    for (const [cam, tipo] of [["/jornada/jornada.js", "text/javascript"],
+                               ["/jornada/estilo.css", "text/css"],
+                               ["/data/catalogo.js", "text/javascript"],
+                               ["/arte/herois/web/nyx.jpg", "image/jpeg"],
+                               ["/arte/fontes/Bitter.woff2", "font/woff2"]]) {
+      const r = await fetch(BASE + cam);
+      eq(r.status, 200, `${cam} não veio`);
+      ok((r.headers.get("content-type") || "").startsWith(tipo),
+         `${cam} veio como ${r.headers.get("content-type")} em vez de ${tipo}`);
+    }
+  });
+
+  await teste("o Visual Guide abre, mas só pelos arquivos que a capa pede", async () => {
+    /* `visual-lab/` tem stack própria e pasta de trabalho junto. O build
+       pré-renderizado é servível; o resto da pasta não pode ser. */
+    const r = await fetch(BASE + "/visual-lab/");
+    eq(r.status, 200, "o quinto botão da capa dá 404");
+    ok((await r.text()).includes("Visual Guide"), "abriu outra coisa");
+    for (const cam of ["/visual-lab/assets/index-DJvFIo8h.css",
+                       "/visual-lab/images/dona-chinela-v1.jpeg",
+                       /* o CSS dele pede as fontes por caminho absoluto */
+                       "/assets/anybody-latin-wght-normal-D2L-W0xx.woff2"]) {
+      const r2 = await fetch(BASE + cam);
+      eq(r2.status, 200, `${cam} não veio`);
+    }
+    eq((await fetch(BASE + "/assets/../package.json")).status, 404,
+       "o atalho de /assets/ virou porta para a raiz");
+    for (const cam of ["/visual-lab/package.json", "/visual-lab/.npmrc",
+                       "/visual-lab/.openai/hosting.json", "/visual-lab/vite.config.ts",
+                       "/visual-lab/db/", "/visual-lab/worker/index.ts",
+                       "/visual-lab/package-lock.json", "/visual-lab/app/page.tsx"]) {
+      eq((await fetch(BASE + cam)).status, 404, `${cam} VAZOU — pasta de trabalho servida`);
+    }
+  });
+
+  await teste("servir o site não abriu o disco — `..` e pasta de fora continuam 404", async () => {
+    /* `/cartas/` entra nesta lista: é uma cópia velha da capa, com links
+       relativos que dariam 404 de dentro dela. Ver o comentário em sala.js. */
+    for (const cam of ["/../package.json", "/servidor/sala.js", "/CLAUDE.md",
+                       "/jogo/../../package.json", "/sim/testes.js", "/.git/config",
+                       "/cartas/", "/cartas/index.html"]) {
+      const r = await fetch(BASE + cam);
+      eq(r.status, 404, `${cam} vazou`);
+    }
+  });
+
   await teste("errar código em série trava o IP — o código é o único segredo agora", async () => {
     erros.clear();
     const a = (await post("/criar", {})).corpo;

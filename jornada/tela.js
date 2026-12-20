@@ -189,7 +189,12 @@ function telaFim(){
       <p class="grande ${f.venceu ? "ok" : "nao"}">${f.venceu ? "100" : f.passo}</p>
       <p>${f.venceu
         ? "O Barão caiu e a estrada acabou. O esquadrão passou."
-        : `Parou no passo <b>${f.passo}</b> de 100 — ${esc(f.motivo)}.`}</p>
+        : f.passo >= JO_PASSOS
+          /* chegar ao 100 e cair no Barão não é "parou no passo 100 de 100" —
+             é a corrida inteira feita e o último combate perdido, e o jogador
+             merece ler isso em vez de uma frase que parece erro de conta */
+          ? "Atravessou a estrada inteira e caiu <b>no Barão</b>, no fim dela."
+          : `Parou no passo <b>${f.passo}</b> de 100 — ${esc(f.motivo)}.`}</p>
       <p class="nota">${JO.paradas} paradas · ${JO.chefesMortos} chefe${JO.chefesMortos===1?"":"s"}
         · ${JO.quedas} queda${JO.quedas===1?"":"s"} · ◈ ${JO.ouro} no bolso
         · semente <code>${JO.semente}</code></p>

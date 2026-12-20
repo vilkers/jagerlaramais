@@ -253,25 +253,71 @@ const manda = (res, cod, obj) => {
    servidor de sala que serve o disco inteiro é um servidor de arquivos com
    sotaque, e este processo vai rodar na máquina de alguém. */
 const RAIZ_SITE = path.join(__dirname, "..");
-const PASTAS_OK = ["jogo", "data", "arte"];
+/* As pastas do site. `cartas/` fica DE FORA de propósito: o arquivo que mora
+   lá é uma CÓPIA VELHA DA CAPA (v50), não a galeria de cartas. Os links dela
+   (`jogo/`, `guia/`) são relativos, então servidos em `/cartas/` apontavam para
+   `/cartas/jogo/` e davam 404. A galeria de verdade é `guia/#herois`, e é para
+   lá que a capa manda desde a v57.1. O arquivo continua no repositório; o que
+   saiu foi o link e a rota. */
+const PASTAS_OK = ["jogo", "guia", "jornada", "data", "arte"];
+const PAGINAS = ["jogo", "guia", "jornada"];
+
+/* O VISUAL GUIDE ENTRA POR LISTA FECHADA, e isto não é zelo à toa.
+   `visual-lab/` é a trilha de criação do Vilker e tem stack própria (Next/Vite),
+   mas o que está versionado ali é um build JÁ PRÉ-RENDERIZADO: HTML com conteúdo
+   dentro, mais um CSS, um `static.js` e as imagens. Isso um servidor de arquivo
+   estático entrega — e sem isso o quinto botão da capa dá 404 no deploy, logo na
+   hora de mostrar o projeto para alguém.
+   O que NÃO pode é liberar a pasta inteira: ali também moram `.npmrc`,
+   `.openai/`, `db/`, `worker/`, `scripts/` e `package-lock.json`. Nenhum deles
+   tem segredo hoje — foi conferido —, mas uma pasta de trabalho de outra trilha
+   muda sem passar por aqui, e `PASTAS_OK` libera tudo que estiver dentro.
+   Por isso: dois arquivos nomeados e duas subpastas, e mais nada. */
+const LAB_ARQUIVOS = ["visual-lab/index.html", "visual-lab/static.js",
+                      "visual-lab/favicon.svg"];
+const LAB_PASTAS   = ["visual-lab/assets", "visual-lab/images"];
 const TIPOS = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8",
                 ".css":"text/css; charset=utf-8", ".jpg":"image/jpeg", ".png":"image/png",
-                ".svg":"image/svg+xml", ".webp":"image/webp" };
+                ".svg":"image/svg+xml", ".webp":"image/webp",
+                /* sem isto as quatro fontes da capa saem como octet-stream e o
+                   Safari recusa a @font-face sem dizer por quê */
+                ".woff2":"font/woff2", ".woff":"font/woff", ".ico":"image/x-icon" };
 
 function serveArquivo(caminho, res) {
   let rel = decodeURIComponent(caminho).replace(/^\/+/, "");
-  /* A RAIZ REDIRECIONA, não serve o arquivo direto. `jogo/index.html` pede
-     `jogo.js` e `estilo.css` por caminho RELATIVO; servido em `/`, o navegador
-     iria buscá-los em `/jogo.js` e a página subia sem motor. Em `/jogo/` os
-     mesmos caminhos caem no lugar certo. */
-  if (rel === "" || rel === "jogo") {
-    res.writeHead(302, { location: "/jogo/" });
+
+  /* A RAIZ SERVE A CAPA (v57). Até a v56 ela redirecionava para `/jogo/`, porque
+     não havia capa: só existia o jogo. Agora existem quatro páginas e a capa é o
+     hub delas — e ela pode ser servida em `/` sem o problema que motivou o
+     redirecionamento, porque os caminhos dela (`arte/…`, `jogo/`, `guia/`) já
+     são relativos à raiz. Quem mandava `/` ia parar no jogo e nunca via o resto. */
+  if (rel === "") rel = "index.html";
+
+  /* `/jogo` → `/jogo/`: sem a barra final o navegador resolve `jogo.js` como
+     `/jogo.js` e a página sobe sem motor. Vale para as quatro. */
+  if (PAGINAS.includes(rel) || rel === "visual-lab") {
+    res.writeHead(302, { location: "/" + rel + "/" });
     return res.end();
   }
-  if (rel === "jogo/") rel = "jogo/index.html";
+  if (rel.endsWith("/") && PAGINAS.includes(rel.slice(0, -1))) rel += "index.html";
+  if (rel === "visual-lab/") rel = "visual-lab/index.html";
+
+  /* `/assets/…` → `visual-lab/assets/…`. O CSS do Visual Guide foi construído
+     para morar na RAIZ de um site, então ele pede as três fontes por caminho
+     ABSOLUTO (`/assets/…`). Servido em `/visual-lab/`, o navegador buscava
+     `/assets/` e levava 404 — a página abria com as fontes de sistema e
+     ninguém via erro nenhum no console. Mapear aqui custa uma linha e não
+     alarga a lista fechada: o arquivo ainda precisa existir em
+     `visual-lab/assets/`. Se um dia a raiz ganhar o próprio `assets/`, este
+     atalho passa a sombreá-lo — e aí ele muda de lugar. */
+  if (rel.startsWith("assets/")) rel = "visual-lab/" + rel;
+
   const abs = path.resolve(RAIZ_SITE, rel);
   /* nada de subir de pasta: `..` no caminho é a primeira coisa que se tenta */
-  const dentro = PASTAS_OK.some(p => abs.startsWith(path.join(RAIZ_SITE, p) + path.sep));
+  const dentro = abs === path.join(RAIZ_SITE, "index.html")
+    || PASTAS_OK.some(p => abs.startsWith(path.join(RAIZ_SITE, p) + path.sep))
+    || LAB_ARQUIVOS.some(f => abs === path.join(RAIZ_SITE, f))
+    || LAB_PASTAS.some(p => abs.startsWith(path.join(RAIZ_SITE, p) + path.sep));
   if (!dentro) return manda(res, 404, { erro: "não existe" });
   fs.readFile(abs, (e, d) => {
     if (e) return manda(res, 404, { erro: "não existe" });

@@ -1,8 +1,36 @@
-# O servidor de salas
+# O servidor de salas — e o site
 
-PvP em rede: **um cria a sala, manda o convite, o outro entra**. Sem endereço
-para digitar e sem senha para ditar. **O hotseat não depende disto** — continua
-abrindo com duplo clique, offline, como sempre.
+Duas coisas, no mesmo processo e sem nenhuma dependência:
+
+- **Ele serve o site inteiro** (v57): a capa em `/`, e `/jogo/`, `/guia/` e
+  `/jornada/`. É o jeito de **mandar um link e a pessoa ver tudo** — jogo,
+  manual, heróis e a Estrada dos 100 — sem clonar nada.
+- **PvP em rede**: um cria a sala, manda o convite, o outro entra. Sem endereço
+  para digitar e sem senha para ditar.
+
+**O hotseat não depende disto** — continua abrindo com duplo clique, offline,
+como sempre. E a Estrada dos 100 também: `jornada/index.html` é só HTML, CSS e
+JS, roda do disco.
+
+## O que fica em cada rota
+
+| Rota | O quê |
+|---|---|
+| `/` | A capa, com os quatro botões |
+| `/jogo/` | O jogo, com tutorial — e é daqui que sai a sala de PvP |
+| `/guia/` | O manual. `/guia/#herois` é a galeria dos 20 |
+| `/jornada/` | A Estrada dos 100, o modo solo |
+| `/visual-lab/` | O Visual Guide, pelo build pré-renderizado que está no repositório |
+| `/criar`, `/entrar`, `/acao`, `/estado`, `/saude` | As rotas de sala (abaixo) |
+
+`cartas/` **não é servida**: o arquivo que mora lá é uma cópia velha da capa
+(v50), com links relativos que dariam 404 de dentro dela.
+
+De `visual-lab/` sai **só o build**, por lista fechada: `index.html`,
+`static.js`, `favicon.svg`, `assets/` e `images/`. O resto da pasta —
+`.npmrc`, `.openai/`, `db/`, `worker/`, `scripts/`, `package-lock.json` — fica
+fora de propósito: é pasta de trabalho de outra trilha e muda sem passar por
+aqui. Quem mexer nisso leia o comentário em `servidor/sala.js` antes.
 
 ## Publicar uma vez, e nunca mais digitar endereço  ← comece por aqui
 
@@ -16,8 +44,11 @@ endereço vira uma constante e some da tela.
    e Deno Deploy servem igual — o comando é sempre `node servidor/sala.js`, sem
    build, sem dependência.
 2. **Copie a URL** que o serviço devolver (`https://algo.onrender.com`).
-3. **Cole em `SALA_PADRAO`**, no topo do bloco *A SALA* de `jogo/jogo.js`.
-4. **Publique o site.**
+   **Esta URL já é o site**: abra e a capa está lá. Para mostrar ao grupo, é só
+   mandar ela.
+3. **Cole em `SALA_PADRAO`**, no topo do bloco *A SALA* de `jogo/jogo.js`, e
+   faça commit. É o que tira o campo de endereço da tela de sala.
+4. **Espere o serviço subir de novo** (ele reimplanta sozinho a cada push).
 
 Feito isso, o fluxo é: **Criar sala → Copiar convite → mandar na conversa**. Quem
 tocar no link cai dentro da partida; quem preferir digita o código de 6.

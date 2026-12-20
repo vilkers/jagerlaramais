@@ -1,6 +1,6 @@
 {
   "name": "jagerlaramais",
-  "version": "57.0.0",
+  "version": "57.1.0",
   "private": true,
   "description": "MOBA de mesa para dois. Este package.json existe para PUBLICAR o servidor de salas — o jogo em si continua abrindo com duplo clique, sem npm e sem build.",
   "engines": { "node": ">=18" },

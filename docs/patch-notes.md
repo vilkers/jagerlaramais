@@ -11,6 +11,71 @@ Como escrever uma entrada:
 ### Por quê
 ---
 
+## v57.1 — dá para mandar um link · 2026-12-20
+
+### O que mudou
+
+**O servidor passou a servir o site inteiro.** Até a v56 ele servia `jogo`,
+`data` e `arte`, e `/` **redirecionava para `/jogo/`**. Quem recebia o link caía
+no jogo e nunca descobria que existiam manual, galeria de heróis e, agora, a
+Estrada. A raiz serve a capa, e `/jogo/`, `/guia/` e `/jornada/` abrem — cada
+uma com o próprio script, arte e catálogo. Pasta sem barra final redireciona
+(`/guia` → `/guia/`), senão a página sobe sem motor.
+
+**`.woff2` entrou na tabela de tipos.** As quatro fontes da capa saíam como
+`application/octet-stream` e o Safari recusa uma `@font-face` assim, sem dizer
+por quê.
+
+**O quinto botão também abre.** `visual-lab/` tem stack própria (Next/Vite),
+mas o que está versionado ali é um build **já pré-renderizado**: HTML com
+conteúdo dentro, um CSS, um `static.js` e as imagens — isso um servidor de
+arquivo estático entrega. Entra por **lista fechada**, não por pasta: dois
+arquivos nomeados e duas subpastas. Liberar `visual-lab/` inteira serviria
+junto `.npmrc`, `.openai/`, `db/`, `worker/`, `scripts/` e o `package-lock`;
+nenhum tem segredo hoje — foi conferido —, mas é pasta de trabalho de outra
+trilha, e ela muda sem passar por aqui. `/assets/…` é mapeado para
+`visual-lab/assets/…` porque o CSS dele pede as três fontes por caminho
+absoluto: servido em `/visual-lab/`, o navegador buscava `/assets/`, levava 404
+e a página abria com fonte de sistema **sem erro nenhum no console**.
+
+**O botão "As cartas" estava quebrado, e nem era de hoje.** Ele apontava para
+`cartas/`, que guarda uma **cópia velha da capa (v50)**, não uma galeria — e os
+links dela (`jogo/`, `guia/`) são relativos, então de dentro de `/cartas/`
+apontavam para `/cartas/jogo/` e davam 404. A galeria de verdade sempre foi
+`guia/#herois`, e é para lá que a capa manda agora. `cartas/index.html`
+continua no repositório; o que saiu foi o link e a rota.
+
+**A tela de fim da Estrada parava de parecer erro de conta.** Quem atravessava
+os 100 passos e caía no Barão lia *"Parou no passo 100 de 100"*. Agora lê
+*"Atravessou a estrada inteira e caiu no Barão, no fim dela"*.
+
+### Por quê
+
+O pedido foi *"faça tudo que precise para eu conseguir jogar e mostrar aos
+outros desenvolvedores"*. Mostrar é mandar um endereço e a pessoa ver — e o
+endereço levava a um terço do projeto.
+
+Publicar uma vez (`render.yaml` na raiz, `New → Blueprint`) agora entrega as
+quatro coisas de um golpe: a capa, o jogo com tutorial, o manual com os 20
+heróis e a Estrada. A mesma URL serve o PvP, então ela também é a que vai em
+`SALA_PADRAO`. `servidor/LEIA.md` abre com a tabela de rotas.
+
+### Testes
+
+`sim/rede.js` foi de 24 para 30. As seis novas perguntam o que um deploy
+precisa responder: a raiz serve a capa; as três páginas abrem com o próprio
+script junto; pasta sem barra redireciona; a Estrada vem com arte, catálogo e
+fonte nos tipos certos; o Visual Guide abre **e só pelos arquivos que a capa
+pede**; e **servir o site não abriu o disco** — `..`, `servidor/`, `sim/`,
+`.git/` e `cartas/` continuam 404. A da lista fechada foi verificada por
+mutação: trocando-a por `visual-lab` dentro de `PASTAS_OK`, ela cai sozinha.
+Suíte: **378 testes** (312 motor · 30 rede · 13 cenário · 23 Estrada).
+
+Conferido no Chromium contra o servidor de verdade: capa e os cinco botões,
+nenhum recurso faltando, zero erro de página.
+
+---
+
 ## v57 — A Estrada dos 100 · 2026-12-20
 
 ### O que mudou
