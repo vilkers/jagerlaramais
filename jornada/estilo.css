@@ -1,0 +1,150 @@
+/* ═══════════════════════════════════════════════════════════════
+   A ESTRADA DOS 100 — tela
+   Mesma paleta de jogo/estilo.css. O que muda é o ritmo: aqui a tela
+   é uma coluna só, de celular, porque a Estrada se joga com o polegar.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --ground:#EDEBE2; --ground-2:#E4E2D7; --ground-3:#DAD8CB;
+  --line:#BFBCAB; --line-soft:#CFCCBD;
+  --ink:#1B2320; --ink-2:#4E5B56; --ink-3:#7A857F;
+  --brass:#8A6420; --brass-dim:#A98B4E; --ink-brass:#FFF6E4;
+  --azul:#3B6C90; --carmim:#8F3E36;
+  --vivo:#2E8558; --dano:#B23A2B; --cura:#2E8558; --ouro:#B08A2E;
+  --topo:#6E8F6A; --selva:#4F7F7A; --meio:#5D7EA8; --adc:#8A7CAE; --sup:#A87F92;
+  --display:"Avenir Next Condensed","Helvetica Neue Condensed","Arial Narrow",Impact,sans-serif;
+  --ui:-apple-system,"Avenir Next","Helvetica Neue",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --safe:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ground);color:var(--ink);font-family:var(--ui);
+  font-size:15px;line-height:1.45;
+  padding:0 0 calc(18px + var(--safe));
+  background-image:radial-gradient(circle at 18% 12%,rgba(138,100,32,.06),transparent 55%),
+                   radial-gradient(circle at 82% 78%,rgba(59,108,144,.05),transparent 55%);
+}
+#app{max-width:560px;margin:0 auto;padding:0 16px}
+
+/* ───────── cabeçalho fixo: passo, ouro, esquadrão ───────── */
+.cab{position:sticky;top:0;z-index:30;background:var(--ground);
+  border-bottom:1px solid var(--line);margin:0 -16px;padding:10px 16px 8px}
+.cab .linha{display:flex;align-items:baseline;gap:10px}
+.cab h1{font:700 17px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;
+  margin:0;flex:1;color:var(--ink)}
+.pill{font:700 12px/1 var(--mono);letter-spacing:.06em;padding:5px 9px;border-radius:999px;
+  border:1px solid var(--line);background:var(--ground-2);white-space:nowrap}
+.pill.ouro{color:var(--ouro);border-color:#D8C27E;background:#FBF3DC}
+
+/* a régua dos 100 passos */
+.regua{position:relative;height:16px;margin:9px 0 2px;border-radius:999px;
+  background:var(--ground-3);border:1px solid var(--line);overflow:hidden}
+.regua .feito{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--brass-dim),var(--brass));opacity:.75}
+.regua .marco{position:absolute;top:0;bottom:0;width:2px;background:var(--ink-3);opacity:.55}
+.regua .voce{position:absolute;top:-3px;width:10px;height:22px;border-radius:3px;
+  background:var(--ink);border:2px solid var(--ground);transform:translateX(-5px)}
+.reguaLeg{display:flex;justify-content:space-between;font:600 10px/1 var(--mono);
+  color:var(--ink-3);letter-spacing:.08em;margin-bottom:8px}
+
+/* ───────── blocos ───────── */
+.bloco{background:var(--ground-2);border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin:12px 0}
+.bloco h2{font:700 13px/1.2 var(--display);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-2);margin:0 0 10px}
+.sub{color:var(--ink-2);font-size:13.5px;margin:0 0 12px}
+.nota{color:var(--ink-3);font-size:12px;line-height:1.5;margin:10px 0 0}
+
+/* ───────── botões ───────── */
+.bt{display:block;width:100%;min-height:50px;border-radius:12px;cursor:pointer;
+  font:700 15px/1.2 var(--ui);border:1px solid var(--line);background:var(--ground);
+  color:var(--ink);padding:12px 14px;margin:8px 0;text-align:left}
+.bt:active{transform:translateY(1px)}
+.bt.forte{background:var(--brass);border-color:var(--brass);color:var(--ink-brass);text-align:center}
+.bt.forte .d{color:rgba(255,246,228,.82)}
+.bt .d{display:block;font:400 12.5px/1.4 var(--ui);color:var(--ink-2);margin-top:3px}
+.bt[disabled]{opacity:.42;cursor:default}
+.bt.rolar{font:700 17px/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase}
+
+/* ───────── fichas de herói ───────── */
+.grade{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (max-width:400px){ .grade{grid-template-columns:1fr} }
+.ficha{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--ground);
+  cursor:pointer;position:relative;text-align:left;padding:0;font-family:var(--ui);color:inherit}
+.ficha.on{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass-dim) inset}
+.ficha .retrato{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--ground-3)}
+.ficha .corpo{padding:8px 10px 10px}
+.ficha .n{font:700 14px/1.15 var(--ui);margin:0}
+.ficha .ep{font-size:11px;color:var(--ink-3);margin:1px 0 6px;line-height:1.3}
+.ficha .tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.tag{font:700 9.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  padding:3px 6px;border-radius:999px;color:#fff}
+.tag.cls{background:var(--ink-2)}
+.st{display:flex;gap:9px;font:700 12px/1 var(--mono);color:var(--ink-2)}
+.st b{color:var(--ink)}
+
+/* ───────── barra de vida ───────── */
+.peca{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.peca:last-child{border-bottom:0}
+.peca.morta{opacity:.38}
+.peca .mini{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:none;background:var(--ground-3)}
+.peca .info{flex:1;min-width:0}
+.peca .nm{font:700 13.5px/1.2 var(--ui);display:flex;justify-content:space-between;gap:8px}
+.peca .nm span{font:700 11px/1.2 var(--mono);color:var(--ink-2);white-space:nowrap}
+.barra{height:8px;border-radius:999px;background:var(--ground-3);overflow:hidden;margin:4px 0 3px;
+  border:1px solid var(--line-soft)}
+.barra i{display:block;height:100%;background:var(--vivo);transition:width .25s}
+.barra.eles i{background:var(--carmim)}
+.barra.escudo i{background:var(--azul)}
+.conds{display:flex;gap:4px;flex-wrap:wrap;font-size:11px;min-height:0}
+.conds b{font:700 10px/1 var(--mono);background:var(--ground-3);border-radius:999px;
+  padding:3px 6px;border:1px solid var(--line-soft);font-weight:700}
+
+/* ───────── combate ───────── */
+.lado{margin:0 0 10px}
+.lado h3{font:700 11px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 4px}
+.registro{background:var(--ground);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;max-height:230px;overflow-y:auto;font-size:13px;line-height:1.55;
+  -webkit-overflow-scrolling:touch}
+.registro div{padding:1px 0}
+.registro i{color:var(--ink-3);font-style:normal;font:700 10px/1.8 var(--mono);
+  letter-spacing:.14em;text-transform:uppercase;display:block;margin-top:6px}
+.registro .novo{animation:entra .28s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+/* ───────── itens da feira ───────── */
+.item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:8px 0;
+  background:var(--ground);display:flex;gap:11px;align-items:flex-start}
+.item .pr{font:700 13px/1 var(--mono);color:var(--ouro);white-space:nowrap}
+.item .n{font:700 14px/1.2 var(--ui);margin:0 0 3px}
+.item .d{font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.item .aviso{font-size:11.5px;color:var(--carmim);margin-top:4px;line-height:1.4}
+.item.caro{opacity:.5}
+
+/* ───────── o dado ───────── */
+.dado{font:700 44px/1 var(--display);text-align:center;letter-spacing:.04em;
+  color:var(--brass);margin:4px 0 2px}
+.dadoLeg{text-align:center;font:600 12px/1.4 var(--mono);color:var(--ink-3);
+  letter-spacing:.06em;margin-bottom:6px}
+
+/* ───────── fim ───────── */
+.fim{text-align:center;padding:22px 14px}
+.fim .grande{font:700 54px/1 var(--display);letter-spacing:.05em;margin:0}
+.fim .grande.ok{color:var(--vivo)} .fim .grande.nao{color:var(--carmim)}
+.fim p{color:var(--ink-2);margin:8px 0 0}
+
+a.volta{display:inline-block;margin:16px 0 0;font:700 11px/1 var(--mono);
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);text-decoration:none}
+a.volta:hover{color:var(--brass)}
+
+/* No iPhone estreito o título quebrava em duas linhas e empurrava a régua para
+   fora da dobra — a régua é a única coisa do cabeçalho que o jogador consulta
+   a cada rolagem, então quem encolhe é o título. */
+@media (max-width:430px){
+  .cab h1{font-size:15px;letter-spacing:.10em}
+  .pill{font-size:11px;padding:4px 8px}
+}
+@media (max-width:360px){
+  .cab h1{font-size:13px;letter-spacing:.06em}
+}

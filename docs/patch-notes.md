@@ -11,6 +11,111 @@ Como escrever uma entrada:
 ### Por quê
 ---
 
+## v57 — A Estrada dos 100 · 2026-12-20
+
+### O que mudou
+
+**Modo solo novo, em `jornada/`.** Um esquadrão de três heróis atravessa 100
+passos de estrada. O Dado Mestre diz quanto se anda; onde o esquadrão parar,
+acontece: briga, achado, feira, encrenca, laje, esquina ou chefe. Fecha no
+passo 100 ou quando os três caem. Vanilla, abre com duplo clique, lê
+`data/catalogo.js` e `arte/imagens.js` como o jogo e o guia já leem.
+
+**O conteúdo é o do catálogo, sem exceção.** Herói, item, preço, condição,
+passiva e faixa de dado saem de `data/catalogo.js`. Os inimigos da estrada são
+**os dezessete heróis que o jogador não recrutou** — nenhuma arte nova, nenhum
+nome novo. Os chefes são os três épicos que já têm arte (Arauto no 25, Dragão
+no 50, Barão no 100) mais um Esquadrão Rival no 75.
+
+**O combate resolve sozinho, e quem explica o round é o dado.** A regra da v49
+vale inteira: 1–2 a básica, 3–5 a segunda, 6 a Ultimate, com as faixas próprias
+(`barata` 2–5, `cara` 4–5) respeitadas. Faixa própria num kit é o que separa um
+Assassino de um Lutador, e o teste cobre as doze habilidades que declaram uma.
+
+**O que não cabe na Estrada está dito na tela.** Não há tabuleiro, então
+`puxar`, `empurrar`, `prendeVizinhos`, `zona` e `emboscada` não acontecem — a
+tela de recrutamento diz isso em uma frase, e a feira marca o item cujo texto
+só vale no tabuleiro (Passos do Vento, Botas Rúnicas, alcance).
+
+**Bênção por chefe, e feira logo depois.** Três sorteadas de dez, escolhe-se
+uma, vale para o esquadrão até o fim. A feira que abre em seguida é o que
+transforma ouro guardado em esquadrão — ver "por quê".
+
+**BUG, e ele vale para quem lê o catálogo:** a Tenacidade descontava um turno
+de duração ao anular um controle em vez de se gastar inteira. Com
+`{tu:2}` ela comia **dois** controles, e o Taxista deixava de ser o único que
+atordoa. A carta sempre disse *"se gasta ao anular"*. Corrigido em
+`jornada/jornada.js`; o motor da mesa (`jogo/jogo.js`) não tinha o defeito.
+
+### Números da Estrada (próprios dela, não do tabuleiro)
+
+| | |
+|---|---|
+| Passos | 100, marcos em 25 · 50 · 75 · 100 (o marco **freia**: dado não pula chefe) |
+| Esquadrão | 3 de uma oferta de 6, uma por rota + 1 |
+| Inimigos | 1 até o passo 25 · 2 até o 60 · 3 depois |
+| Escala do inimigo | vida ×(1 + 0,9·passo/100), Poder +3·passo/100, Armadura +1,5·passo/100; Encrenca soma ×0,4 de vida, +2 de Poder, +1 de Armadura |
+| Multiplicador de área | **0,6** por alvo quando o golpe pega mais de um |
+| Sopro de vitória | +25% da vida máxima a quem terminou de pé; quem caiu volta com 40% |
+| Laje | cura 35% da vida máxima |
+| Teto de impasse | 40 rounds, e decide quem tem mais vida em pé |
+| Ouro | briga 12 + passo/5 · encrenca 30 + passo/3 · achado 14–26 + passo/5 · Arauto 38 · Dragão 60 · Rival 80 |
+
+### Por quê
+
+O pedido foi *"tem um jogo chamado road to 100, conseguimos fazer um
+semelhante só que com meus personagens aqui agora para navegador?"*.
+
+A tradução que importava: **o dado escolhendo qual habilidade sai é o que faz
+um combate automático ser legível.** Sem ela, auto-combate é uma barra de sorte
+e o jogador não aprende nada entre uma corrida e outra. Com ela, ele lê "saiu
+6, saiu a Ultimate" e entende por que o round virou — e é a regra que ele já
+conhece da mesa.
+
+**Os números acima foram medidos, não chutados.** A primeira versão fechava a
+estrada em **0,5%** de 400 corridas de um agente de propósito burro (compra o
+primeiro item que cabe, pega sempre a primeira opção). Três coisas estavam
+erradas, e as três apareceram na medição:
+
+- **A Ira do chefe apagava o esquadrão num round.** Ela batia nos três com
+  `extra:6` e escala de Ultimate: 51 de dano numa rolagem de 6. Daí o
+  multiplicador de área — no tabuleiro quem paga pela largura é a posição, e
+  sem tabuleiro o preço tinha de virar número.
+- **O degrau de Poder do inimigo era +5.** Poder entra antes da armadura, então
+  +5 sobre uma base 3 não deixa o inimigo 2× mais forte, deixa 3×: a armadura
+  do herói come uma fração cada vez menor. A briga de rotina custava ~75% da
+  vida do esquadrão e **244 de 400 corridas morriam numa briga qualquer** — o
+  chefe só assinava. Com +3 ela custa ~40%.
+- **O jogador juntava dinheiro para morrer rico.** Com feira só nas casas
+  sorteadas, o esquadrão chegava ao fim com 224 de ouro no bolso e 4,6 dos 9
+  slots vazios. Abrindo uma feira em cada chefe, o ouro vira armadura antes do
+  trecho que cobra por ela: 6,9 slots preenchidos.
+
+Também: o Esquadrão Rival do 75 era elite e matava **110 de 400 corridas
+sozinho** — mais que o Dragão e o Arauto juntos, e num ponto em que o jogador
+já investiu meia hora. Três contra três no passo 75 já é o combate mais duro da
+estrada sem o degrau por cima.
+
+Depois disso: **18,0%** nas mesmas 400 sementes, com mortes espalhadas pela
+estrada inteira em vez de amontoadas num muro. O agente é burro de propósito —
+quem escolhe fecha mais. `sim/jornada.js` guarda a faixa 8–32% para gritar
+quando um número tornar a corrida impossível ou trivial, não para travar
+afinamento.
+
+**E a derrota não troca a tela sozinha.** Se trocasse, o jogador nunca leria o
+round que o matou — que é exatamente a informação de que ele precisa para a
+corrida seguinte. Quem fecha a corrida é o botão.
+
+### Testes
+
+`sim/jornada.js`, 23 testes. Os quatro que mais importam foram verificados por
+mutação — desligando o freio do marco, o multiplicador de área, a correção da
+Tenacidade e a troca de fase na derrota, e cada um derrubou exatamente o seu
+teste e nenhum outro. Suíte do projeto: **372 testes** (312 motor · 24 rede ·
+13 cenário · 23 Estrada), e `npm test` agora roda as quatro.
+
+---
+
 ## v55.2 — a ward do Pombo · 2026-08-21
 
 ### O que mudou

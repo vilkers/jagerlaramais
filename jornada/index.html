@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EDEBE2">
+<title>A Estrada dos 100 — Jagerlaramais</title>
+<meta name="description" content="Modo solo do Jagerlaramais: um esquadrão de três heróis atravessa 100 passos de estrada. O dado escolhe a habilidade, o combate resolve sozinho.">
+<link rel="stylesheet" href="estilo.css?v=57">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- A ORDEM IMPORTA: catálogo e arte primeiro (são o conteúdo), depois a regra,
+     depois a tela. `jornada.js` só lê do catálogo; `tela.js` só lê de `jornada.js`. -->
+<script src="../arte/imagens.js?v=57"></script>
+<script src="../data/catalogo.js?v=57"></script>
+<script src="jornada.js?v=57"></script>
+<script src="tela.js?v=57"></script>
+</body>
+</html>
